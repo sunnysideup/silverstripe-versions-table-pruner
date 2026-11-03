@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\VersionsTablePruner\Tasks;
 
+use SilverStripe\Control\Director;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
 
@@ -15,6 +16,12 @@ class DeleteOldVersionsOther extends BuildTask
 
     public function run($request): void
     {
+        if (! Director::is_cli()) {
+            echo 'This task can only be run on the command line.';
+
+            return;
+        }
+
         $this->deleteOldChangeSets();
         $this->deleteOrphanChangeSetItems();
         $this->deleteOrphanChangeSetItemReferencedBy();

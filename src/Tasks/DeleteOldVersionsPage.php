@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunnysideup\VersionsTablePruner\Tasks;
 
 use SilverStripe\CMS\Model\SiteTree;
+use SilverStripe\Control\Director;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
@@ -70,6 +71,12 @@ class DeleteOldVersionsPage extends BuildTask
 
     public function run($request): void
     {
+        if (! Director::is_cli()) {
+            echo 'This task can only be run on the command line.';
+
+            return;
+        }
+
         $this->makeTable();
         $this->ensureIndexes();
         $this->applyRetentionRules();
