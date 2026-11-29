@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Sunnysideup\VersionsTablePruner\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\ClassInfo;
@@ -12,11 +15,11 @@ use SilverStripe\ORM\DB;
 
 class DeleteOldVersionsPage extends BuildTask
 {
-    protected $title = 'Version Cleanup';
+    protected string $title = 'Version Cleanup';
 
-    protected $description = 'Keeps recent versions and gradually removes older ones based on retention periods.';
+    protected static string $description = 'Keeps recent versions and gradually removes older ones based on retention periods.';
 
-    private static string $segment = 'delete-old-versions-page';
+    protected static string $commandName = 'delete-old-versions-page';
 
     /**
      * RULES MUST BE IN ORDER FROM NEWEST → OLDEST
@@ -69,22 +72,21 @@ class DeleteOldVersionsPage extends BuildTask
         // ],
     ];
 
-    public function run($request): void
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         if (! Director::is_cli()) {
-            echo 'This task can only be run on the command line.';
+            $output->writeln('This task can only be run on the command line.');
 
             return;
         }
-
         $this->makeTable();
         $this->ensureIndexes();
         $this->applyRetentionRules();
         $this->applyChangeTracking();
         $this->buildDeletionKeyTable();
         $this->deleteOldVersions();
-
         DB::alteration_message('Version cleanup completed.');
+        return Command::SUCCESS;
     }
 
     private function makeTable(): void
@@ -155,15 +157,13 @@ class DeleteOldVersionsPage extends BuildTask
             if (! $where) {
                 DB::alteration_message("… …  - No conditions, applying to all records", 'created');
                 continue;
-            } else {
-                DB::alteration_message("… …  - Conditions: {$where}", 'created');
             }
+            DB::alteration_message("… …  - Conditions: {$where}", 'created');
             if (! $groupBy) {
                 DB::alteration_message("… …  - No GroupBy specified, skipping", 'created');
                 continue;
-            } else {
-                DB::alteration_message("… …  - GroupBy: {$groupBy}", 'created');
             }
+            DB::alteration_message("… …  - GroupBy: {$groupBy}", 'created');
             DB::query("
                 INSERT IGNORE INTO OldPageVersions (RecordID, Version)
                 SELECT RecordID, MAX(Version)
@@ -195,6 +195,7 @@ class DeleteOldVersionsPage extends BuildTask
             );
         }
     }
+
     private function addChangeKeepsForTable(string $table, array $fields, ?string $upTo): void
     {
         if (! $this->tableExists($table)) {

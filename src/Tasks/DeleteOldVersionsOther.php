@@ -4,30 +4,35 @@ declare(strict_types=1);
 
 namespace Sunnysideup\VersionsTablePruner\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\Control\Director;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
 
 class DeleteOldVersionsOther extends BuildTask
 {
-    protected $title = 'Cleanup old ChangeSet records';
-    protected $description = 'Deletes old ChangeSet and orphaned ChangeSetItems.';
-    private static $segment = 'delete-old-change-sets';
+    protected string $title = 'Cleanup old ChangeSet records';
 
-    public function run($request): void
+    protected static string $description = 'Deletes old ChangeSet and orphaned ChangeSetItems.';
+
+    protected static string $commandName = 'delete-old-change-sets';
+
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         if (! Director::is_cli()) {
-            echo 'This task can only be run on the command line.';
+            $output->writeln('This task can only be run on the command line.');
 
             return;
         }
-
         $this->deleteOldChangeSets();
         $this->deleteOrphanChangeSetItems();
         $this->deleteOrphanChangeSetItemReferencedBy();
-
         DB::alteration_message('----------------------------------');
+        return Command::SUCCESS;
     }
+
     private function deleteOldChangeSets(): void
     {
         DB::alteration_message('Deleting ChangeSets older than 3 months', 'deleted');
