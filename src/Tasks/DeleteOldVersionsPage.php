@@ -151,16 +151,14 @@ class DeleteOldVersionsPage extends BuildTask
             if (! $where) {
                 $output->writeln("… …  - No conditions, applying to all records");
                 continue;
-            } else {
-                $output->writeln('… …  - Conditions: ' . $where);
             }
+            $output->writeln('… …  - Conditions: ' . $where);
 
             if (! $groupBy) {
                 $output->writeln("… …  - No GroupBy specified, skipping");
                 continue;
-            } else {
-                $output->writeln('… …  - GroupBy: ' . $groupBy);
             }
+            $output->writeln('… …  - GroupBy: ' . $groupBy);
 
             DB::query("
                 INSERT IGNORE INTO OldPageVersions (RecordID, Version)
