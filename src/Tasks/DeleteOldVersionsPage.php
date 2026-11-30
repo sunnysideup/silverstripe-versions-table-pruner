@@ -11,6 +11,7 @@ use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
+use SilverStripe\ORM\DataObject;
 
 class DeleteOldVersionsPage extends BuildTask
 {
@@ -327,6 +328,8 @@ class DeleteOldVersionsPage extends BuildTask
 
         $classes = ClassInfo::subclassesFor(SiteTree::class);
         unset($classes[SiteTree::class]);
+        // SiteTree_Versions is the source of the keyset, so it must be cleaned last
+        $classes[SiteTree::class] = SiteTree::class;
 
         foreach ($classes as $class) {
             $table = $this->getVersionsTable($class);
@@ -413,7 +416,7 @@ class DeleteOldVersionsPage extends BuildTask
 
     private function getVersionsTable(string $className): ?string
     {
-        $base = $className::config()->get('table_name');
+        $base = $className::config()->get('table_name') ?: DataObject::getSchema()->tableName($className);
         if (! $base) {
             return null;
         }

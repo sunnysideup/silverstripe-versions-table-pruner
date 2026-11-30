@@ -65,3 +65,8 @@ vendor/bin/sake dev/tasks/delete-old-change-sets
 # TO DO
 
 Do non-page version tables. 
+
+## Outstanding issues (Silverstripe 6 review)
+
+- src/Tasks/DeleteOldVersionsPage.php: deleteTableUsingKeyset deletes only one batch of 500000 rows per table (keyset rows are never removed), so very large tables are only partly pruned - minor.
+- composer.json: silverstripe/cms is used (SiteTree) but not required - minor.
